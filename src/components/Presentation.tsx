@@ -112,6 +112,8 @@ export function Presentation({
           const zoomFrom = child.props.zoomFrom;
           if (!zoomFrom) return null;
 
+          const scale = zoomFrom.scale || 0.1;
+
           return (
             <div
               key={child.index}
@@ -119,11 +121,10 @@ export function Presentation({
               style={{
                 left: `${zoomFrom.x}%`,
                 top: `${zoomFrom.y}%`,
-                transform: 'translate(-50%, -50%)',
+                transform: `translate(-50%, -50%) scale(${scale})`,
+                transformOrigin: 'center center',
                 width: '100%',
                 height: '100%',
-                scale: `${zoomFrom.scale || 0.1}`,
-                transformOrigin: 'center center',
               }}
             >
               {renderSlideNode(child, depth + 1)}
