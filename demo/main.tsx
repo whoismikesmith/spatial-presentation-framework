@@ -131,70 +131,54 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 9: Start of zoom in/out sequence */}
-      <Slide transition="slide-right" background="bg-gradient-to-br from-amber-500 to-orange-600">
+      {/* Slide 9: Start at deepest level (root slide, but conceptually deep) */}
+      <Slide transition="slide-right" background="bg-gradient-to-br from-cyan-400 to-blue-500">
         <div className="text-white p-16 text-center">
-          <h2 className="text-6xl font-bold mb-8">Zoom In & Out</h2>
-          <p className="text-3xl mb-8">Let's zoom in deep, then back out</p>
-          <p className="text-2xl opacity-80">Next: Zoom in twice →</p>
-
-          {/* Visual indicator for first zoom */}
-          <div className="absolute top-1/4 left-1/4">
-            <div className="border-4 border-white rounded-lg p-2">
-              <div className="w-24 h-24 bg-white opacity-20 rounded"></div>
-            </div>
-            <div className="text-white text-sm mt-2">Zoom here →</div>
+          <h2 className="text-7xl font-bold mb-8">Deep Detail View</h2>
+          <p className="text-4xl mb-4">Starting deep in the details</p>
+          <p className="text-2xl opacity-80 mb-8">Imagine we're zoomed into a tiny part of a bigger picture</p>
+          <div className="mt-12 bg-white bg-opacity-20 p-8 rounded-lg inline-block">
+            <p className="text-xl">Press → to zoom out and see the context</p>
           </div>
         </div>
       </Slide>
 
-      {/* Slide 10: First zoom level */}
+      {/* Slide 10: Zoom out to first level (this slide contains the previous slide tiny) */}
       <Slide
-        transition="zoom-in"
-        zoomFrom={{ x: 25, y: 35, scale: 0.12 }}
+        transition="zoom-out"
+        zoomFrom={{ x: 70, y: 60, scale: 0.12 }}
         background="bg-gradient-to-br from-violet-600 to-purple-700"
       >
         <div className="text-white p-16 text-center">
-          <h2 className="text-6xl font-bold mb-8">First Zoom Level</h2>
-          <p className="text-3xl mb-8">One level deep</p>
-          <p className="text-2xl opacity-80 mb-12">But we can go deeper...</p>
-
-          {/* Visual indicator for second zoom */}
-          <div className="absolute bottom-16 right-16">
-            <div className="text-cyan-400 text-sm mb-1 text-right">Deeper →</div>
-            <div className="border-4 border-cyan-400 rounded-lg p-2">
-              <div className="w-20 h-20 bg-cyan-400 opacity-20 rounded"></div>
-            </div>
-          </div>
+          <h2 className="text-6xl font-bold mb-8">Medium Context</h2>
+          <p className="text-3xl mb-8">Zoomed out one level</p>
+          <p className="text-2xl opacity-80">The previous slide was just a small detail here →</p>
+          <p className="text-xl opacity-60 mt-8">Press → to zoom out further</p>
         </div>
       </Slide>
 
-      {/* Slide 11: Second zoom level (deepest) */}
+      {/* Slide 11: Zoom out to overview level (this contains previous slide tiny) */}
       <Slide
-        transition="zoom-in"
-        zoomFrom={{ x: 85, y: 75, scale: 0.10 }}
-        background="bg-gradient-to-br from-cyan-400 to-blue-500"
+        transition="zoom-out"
+        zoomFrom={{ x: 50, y: 50, scale: 0.15 }}
+        background="bg-gradient-to-br from-amber-500 to-orange-600"
       >
         <div className="text-white p-16 text-center">
-          <h2 className="text-7xl font-bold mb-8">Deepest Level!</h2>
-          <p className="text-4xl mb-4">Two levels deep</p>
-          <p className="text-2xl opacity-80 mb-8">This slide is nested within the previous slide,</p>
-          <p className="text-2xl opacity-80">which was nested in the slide before that!</p>
-          <div className="mt-12 bg-white bg-opacity-20 p-8 rounded-lg inline-block">
-            <p className="text-xl">Now let's back out →</p>
+          <h2 className="text-6xl font-bold mb-8">Full Overview</h2>
+          <p className="text-3xl mb-8">Complete picture revealed!</p>
+          <p className="text-2xl opacity-80">Both previous slides were nested details within this view</p>
+          <div className="mt-12 bg-white bg-opacity-20 p-6 rounded-lg inline-block max-w-2xl">
+            <p className="text-lg">This demonstrates backing out from details to see the bigger picture</p>
           </div>
         </div>
       </Slide>
 
-      {/* Slide 12: Back to root level (non-zoom transition exits nested slides) */}
+      {/* Slide 12: Return to regular slides */}
       <Slide transition="slide-up" background="bg-gradient-to-br from-rose-500 to-pink-600">
         <div className="text-white p-16 text-center">
           <h2 className="text-6xl font-bold mb-8">Back to Root Level</h2>
           <p className="text-3xl mb-8">Using a regular slide transition</p>
-          <p className="text-2xl opacity-80">Non-zoom transitions automatically return to the root canvas</p>
-          <div className="mt-12 bg-white bg-opacity-20 p-6 rounded-lg inline-block">
-            <p className="text-lg">We exited all nested levels and are back at the top level!</p>
-          </div>
+          <p className="text-2xl opacity-80">We've now seen both zoom-in and zoom-out sequences!</p>
         </div>
       </Slide>
 

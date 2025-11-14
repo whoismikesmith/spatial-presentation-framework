@@ -69,6 +69,21 @@ export function Presentation({
           // This slide is a child of the previous slide
           node.parent = prevNode;
           prevNode.children.push(node);
+        } else if (transition === 'zoom-out') {
+          // This slide contains the previous slide as a child
+          // Current slide becomes a root
+          node.parent = null;
+          rootNodes.push(node);
+
+          // Previous slide becomes a child of this slide
+          prevNode.parent = node;
+          node.children.push(prevNode);
+
+          // Remove prevNode from roots if it was there
+          const prevRootIndex = rootNodes.indexOf(prevNode);
+          if (prevRootIndex >= 0) {
+            rootNodes.splice(prevRootIndex, 1);
+          }
         } else {
           // Non-zoom transition: return to root level
           // This creates a new root-level slide
@@ -109,10 +124,19 @@ export function Presentation({
 
         {/* Render zoom children */}
         {hasZoomChildren && node.children.map(child => {
-          const zoomFrom = child.props.zoomFrom;
-          if (!zoomFrom) return null;
+          // For zoom-in, child has zoomFrom
+          // For zoom-out, parent (node) has zoomFrom indicating where child appears
+          let zoomFrom = child.props.zoomFrom;
+          let scale = zoomFrom?.scale || 0.1;
 
-          const scale = zoomFrom.scale || 0.1;
+          // If child comes BEFORE parent in sequence (zoom-out case)
+          // use parent's zoomFrom to position the child
+          if (child.index < node.index) {
+            zoomFrom = node.props.zoomFrom;
+            scale = zoomFrom?.scale || 0.1;
+          }
+
+          if (!zoomFrom) return null;
 
           return (
             <div
