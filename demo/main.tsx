@@ -131,7 +131,74 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 9: Final slide */}
+      {/* Slide 9: Start of zoom in/out sequence */}
+      <Slide transition="slide-right" background="bg-gradient-to-br from-amber-500 to-orange-600">
+        <div className="text-white p-16 text-center">
+          <h2 className="text-6xl font-bold mb-8">Zoom In & Out</h2>
+          <p className="text-3xl mb-8">Let's zoom in deep, then back out</p>
+          <p className="text-2xl opacity-80">Next: Zoom in twice →</p>
+
+          {/* Visual indicator for first zoom */}
+          <div className="absolute top-1/4 left-1/4">
+            <div className="border-4 border-white rounded-lg p-2">
+              <div className="w-24 h-24 bg-white opacity-20 rounded"></div>
+            </div>
+            <div className="text-white text-sm mt-2">Zoom here →</div>
+          </div>
+        </div>
+      </Slide>
+
+      {/* Slide 10: First zoom level */}
+      <Slide
+        transition="zoom-in"
+        zoomFrom={{ x: 25, y: 35, scale: 0.12 }}
+        background="bg-gradient-to-br from-violet-600 to-purple-700"
+      >
+        <div className="text-white p-16 text-center">
+          <h2 className="text-6xl font-bold mb-8">First Zoom Level</h2>
+          <p className="text-3xl mb-8">One level deep</p>
+          <p className="text-2xl opacity-80 mb-12">But we can go deeper...</p>
+
+          {/* Visual indicator for second zoom */}
+          <div className="absolute bottom-16 right-16">
+            <div className="text-cyan-400 text-sm mb-1 text-right">Deeper →</div>
+            <div className="border-4 border-cyan-400 rounded-lg p-2">
+              <div className="w-20 h-20 bg-cyan-400 opacity-20 rounded"></div>
+            </div>
+          </div>
+        </div>
+      </Slide>
+
+      {/* Slide 11: Second zoom level (deepest) */}
+      <Slide
+        transition="zoom-in"
+        zoomFrom={{ x: 85, y: 75, scale: 0.10 }}
+        background="bg-gradient-to-br from-cyan-400 to-blue-500"
+      >
+        <div className="text-white p-16 text-center">
+          <h2 className="text-7xl font-bold mb-8">Deepest Level!</h2>
+          <p className="text-4xl mb-4">Two levels deep</p>
+          <p className="text-2xl opacity-80 mb-8">This slide is nested within the previous slide,</p>
+          <p className="text-2xl opacity-80">which was nested in the slide before that!</p>
+          <div className="mt-12 bg-white bg-opacity-20 p-8 rounded-lg inline-block">
+            <p className="text-xl">Now let's back out →</p>
+          </div>
+        </div>
+      </Slide>
+
+      {/* Slide 12: Back to root level (non-zoom transition exits nested slides) */}
+      <Slide transition="slide-up" background="bg-gradient-to-br from-rose-500 to-pink-600">
+        <div className="text-white p-16 text-center">
+          <h2 className="text-6xl font-bold mb-8">Back to Root Level</h2>
+          <p className="text-3xl mb-8">Using a regular slide transition</p>
+          <p className="text-2xl opacity-80">Non-zoom transitions automatically return to the root canvas</p>
+          <div className="mt-12 bg-white bg-opacity-20 p-6 rounded-lg inline-block">
+            <p className="text-lg">We exited all nested levels and are back at the top level!</p>
+          </div>
+        </div>
+      </Slide>
+
+      {/* Slide 13: Final slide */}
       <Slide transition="slide-left" background="bg-gradient-to-br from-slate-800 to-slate-900">
         <div className="text-white p-16 text-center">
           <h2 className="text-7xl font-bold mb-8">Ready to Build?</h2>
