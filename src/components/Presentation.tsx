@@ -210,7 +210,7 @@ export function Presentation({
   const rootNode = path[0];
   const rootIndex = slideTree.root.findIndex(n => n.index === rootNode.index);
 
-  // Root node position in world space
+  // Root node position in world space (top-left corner)
   let worldX = viewportWidth * rootIndex;
   let worldY = 0;
   let worldScale = 1;
@@ -232,13 +232,16 @@ export function Presentation({
     }
   }
 
-  // Camera needs to center on (worldX, worldY) with scale 1/worldScale
+  // Calculate the CENTER of the current slide in world space
+  const slideCenterX = worldX + (viewportWidth * worldScale) / 2;
+  const slideCenterY = worldY + (viewportHeight * worldScale) / 2;
+
+  // Camera needs to center on this point with scale 1/worldScale
   const cameraScale = 1 / worldScale;
 
-  // With transform-origin at center, to center world point (worldX, worldY) in viewport:
-  // After camera scale, the point should be at viewport center
-  const cameraX = (viewportWidth / 2) - worldX * cameraScale;
-  const cameraY = (viewportHeight / 2) - worldY * cameraScale;
+  // To center the slide: after scaling, the slide center should be at viewport center
+  const cameraX = (viewportWidth / 2) - slideCenterX * cameraScale;
+  const cameraY = (viewportHeight / 2) - slideCenterY * cameraScale;
 
   // Render root slides side by side
   const renderRootSlides = () => {
