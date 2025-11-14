@@ -4,12 +4,12 @@ import { PresentationProps, SlideProps } from '../types';
 import { useKeyboardNavigation } from '../hooks/useKeyboardNavigation';
 import { ProgressIndicator } from './ProgressIndicator';
 
-interface SlideLayout {
+interface SlideNode {
   index: number;
-  x: number;
-  y: number;
-  scale: number;
   element: ReactNode;
+  props: Partial<SlideProps>;
+  children: SlideNode[];
+  parent: SlideNode | null;
 }
 
 /**
@@ -37,114 +37,108 @@ export function Presentation({
     return {};
   };
 
-  // Build spatial layout for all slides
-  const slideLayouts = useMemo((): SlideLayout[] => {
-    const layouts: SlideLayout[] = [];
-    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
-    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
+  // Build slide tree structure
+  const slideTree = useMemo((): { root: SlideNode[]; flat: SlideNode[] } => {
+    const flatNodes: SlideNode[] = [];
+    const rootNodes: SlideNode[] = [];
 
+    // Create all nodes first
     for (let i = 0; i < slides.length; i++) {
-      const slideProps = getSlideProps(slides[i]);
-      const transition = slideProps.transition || 'slide-right';
-
-      // For the first slide, position at origin
-      if (i === 0) {
-        layouts.push({
-          index: i,
-          x: 0,
-          y: 0,
-          scale: 1,
-          element: slides[i],
-        });
-        continue;
-      }
-
-      // Calculate position based on transition from previous slide
-      const prevLayout = layouts[i - 1];
-      let newX = 0;
-      let newY = 0;
-      let newScale = 1;
-
-      switch (transition) {
-        case 'slide-right':
-          newX = prevLayout.x + viewportWidth;
-          newY = prevLayout.y;
-          newScale = 1;
-          break;
-        case 'slide-left':
-          newX = prevLayout.x - viewportWidth;
-          newY = prevLayout.y;
-          newScale = 1;
-          break;
-        case 'slide-down':
-          newX = prevLayout.x;
-          newY = prevLayout.y + viewportHeight;
-          newScale = 1;
-          break;
-        case 'slide-up':
-          newX = prevLayout.x;
-          newY = prevLayout.y - viewportHeight;
-          newScale = 1;
-          break;
-        case 'zoom-in': {
-          // This slide is nested within the previous slide
-          const zoomFrom = slideProps.zoomFrom;
-          if (zoomFrom) {
-            const zoomScale = zoomFrom.scale || 0.1;
-            // Calculate offset from parent's center (in percentage)
-            const offsetXPercent = (zoomFrom.x - 50) / 100;
-            const offsetYPercent = (zoomFrom.y - 50) / 100;
-
-            // Position relative to parent
-            // The child appears at the zoom position on the parent
-            // Parent center is at (prevLayout.x + vw/2, prevLayout.y + vh/2)
-            newX = prevLayout.x + offsetXPercent * viewportWidth;
-            newY = prevLayout.y + offsetYPercent * viewportHeight;
-            newScale = zoomScale;
-          } else {
-            // Fallback to center zoom
-            newX = prevLayout.x;
-            newY = prevLayout.y;
-            newScale = 0.1;
-          }
-          break;
-        }
-        case 'zoom-out': {
-          // This slide contains the previous slide
-          const zoomFrom = slideProps.zoomFrom;
-          if (zoomFrom) {
-            const zoomScale = zoomFrom.scale || 10;
-            const offsetXPercent = (zoomFrom.x - 50) / 100;
-            const offsetYPercent = (zoomFrom.y - 50) / 100;
-
-            // Calculate where this slide should be so prev slide appears at zoomFrom position
-            newX = prevLayout.x - offsetXPercent * viewportWidth;
-            newY = prevLayout.y - offsetYPercent * viewportHeight;
-            newScale = 1 / zoomScale;
-          } else {
-            newX = prevLayout.x;
-            newY = prevLayout.y;
-            newScale = 0.1;
-          }
-          break;
-        }
-        default:
-          newX = prevLayout.x + viewportWidth;
-          newY = prevLayout.y;
-          newScale = 1;
-      }
-
-      layouts.push({
+      const node: SlideNode = {
         index: i,
-        x: newX,
-        y: newY,
-        scale: newScale,
         element: slides[i],
-      });
+        props: getSlideProps(slides[i]),
+        children: [],
+        parent: null,
+      };
+      flatNodes.push(node);
     }
 
-    return layouts;
+    // Build tree structure based on transitions
+    for (let i = 0; i < flatNodes.length; i++) {
+      const node = flatNodes[i];
+      const transition = node.props.transition || 'slide-right';
+
+      if (i === 0) {
+        // First slide is always a root
+        rootNodes.push(node);
+      } else {
+        const prevNode = flatNodes[i - 1];
+
+        if (transition === 'zoom-in') {
+          // This slide is a child of the previous slide
+          node.parent = prevNode;
+          prevNode.children.push(node);
+        } else {
+          // This slide is a sibling - needs a new root or share parent
+          // Find the appropriate parent level
+          let targetParent = prevNode.parent;
+          node.parent = targetParent;
+
+          if (targetParent) {
+            targetParent.children.push(node);
+          } else {
+            rootNodes.push(node);
+          }
+        }
+      }
+    }
+
+    return { root: rootNodes, flat: flatNodes };
   }, [slides]);
+
+  // Get path from root to current slide (for camera transform)
+  const getPathToSlide = useCallback((index: number): SlideNode[] => {
+    const path: SlideNode[] = [];
+    let node: SlideNode | null = slideTree.flat[index];
+
+    while (node) {
+      path.unshift(node);
+      node = node.parent;
+    }
+
+    return path;
+  }, [slideTree]);
+
+  // Recursive rendering of slide tree
+  const renderSlideNode = (node: SlideNode, depth: number = 0): ReactElement => {
+    const hasZoomChildren = node.children.length > 0;
+
+    return (
+      <div
+        key={node.index}
+        className="relative w-full h-full"
+        data-slide-index={node.index}
+      >
+        {/* Render this slide's content */}
+        {node.element}
+
+        {/* Render zoom children */}
+        {hasZoomChildren && node.children.map(child => {
+          const zoomFrom = child.props.zoomFrom;
+          if (!zoomFrom) return null;
+
+          return (
+            <div
+              key={child.index}
+              className="absolute"
+              style={{
+                left: `${zoomFrom.x}%`,
+                top: `${zoomFrom.y}%`,
+                transform: 'translate(-50%, -50%)',
+                width: '100%',
+                height: '100%',
+                scale: `${zoomFrom.scale || 0.1}`,
+                transformOrigin: 'center center',
+              }}
+            >
+              {renderSlideNode(child, depth + 1)}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   const goToSlide = useCallback((index: number) => {
     if (index < 0 || index >= totalSlides) return;
@@ -212,36 +206,117 @@ export function Presentation({
     );
   }
 
-  // Get current slide layout
-  const currentLayout = slideLayouts[currentSlide];
+  // Calculate camera transform for current slide
+  const path = getPathToSlide(currentSlide);
+
+  // Calculate cumulative transform to reach current slide
+  let cameraX = 0;
+  let cameraY = 0;
+  let cameraScale = 1;
+
   const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
   const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
 
-  // Calculate viewport transform to center on current slide
-  // Each slide's center is at (layout.x + viewportWidth/2 * layout.scale, layout.y + viewportHeight/2 * layout.scale)
-  // We want to move the canvas so this center is at the viewport center (viewportWidth/2, viewportHeight/2)
-  // After scaling by 1/layout.scale
+  // For each node in the path (except the current), apply its transform
+  for (let i = 1; i < path.length; i++) {
+    const node = path[i];
+    const zoomFrom = node.props.zoomFrom;
 
-  const slideVisualCenterX = currentLayout.x + (viewportWidth / 2) * currentLayout.scale;
-  const slideVisualCenterY = currentLayout.y + (viewportHeight / 2) * currentLayout.scale;
+    if (zoomFrom) {
+      // Convert percentage to viewport coordinates
+      const offsetX = ((zoomFrom.x - 50) / 100) * viewportWidth;
+      const offsetY = ((zoomFrom.y - 50) / 100) * viewportHeight;
+      const scale = zoomFrom.scale || 0.1;
 
-  const cameraScale = 1 / currentLayout.scale;
+      // Apply transform
+      // We need to zoom into this position
+      cameraX = cameraX - offsetX;
+      cameraY = cameraY - offsetY;
+      cameraScale = cameraScale / scale;
+    }
+  }
 
-  // After camera scaling, the slide center will be at:
-  // (slideVisualCenterX * cameraScale, slideVisualCenterY * cameraScale)
-  // We want this to be at (viewportWidth/2, viewportHeight/2)
-  // So we translate by:
-  const viewportX = viewportWidth / 2 - slideVisualCenterX * cameraScale;
-  const viewportY = viewportHeight / 2 - slideVisualCenterY * cameraScale;
+  // Handle sibling slides (non-zoom transitions)
+  const currentNode = path[path.length - 1];
+  const prevNode = currentSlide > 0 ? slideTree.flat[currentSlide - 1] : null;
+
+  if (prevNode && prevNode.parent === currentNode.parent) {
+    // Siblings - calculate slide offset
+    const transition = currentNode.props.transition || 'slide-right';
+
+    // Count how many slides at this level we've moved through
+    const parent = currentNode.parent;
+    const siblings = parent ? parent.children : slideTree.root;
+    const currentIndexInSiblings = siblings.findIndex(n => n.index === currentSlide);
+    const prevIndexInSiblings = siblings.findIndex(n => n.index === currentSlide - 1);
+
+    if (prevIndexInSiblings >= 0 && currentIndexInSiblings > prevIndexInSiblings) {
+      switch (transition) {
+        case 'slide-right':
+          cameraX -= viewportWidth * (currentIndexInSiblings - prevIndexInSiblings);
+          break;
+        case 'slide-left':
+          cameraX += viewportWidth * (currentIndexInSiblings - prevIndexInSiblings);
+          break;
+        case 'slide-down':
+          cameraY -= viewportHeight * (currentIndexInSiblings - prevIndexInSiblings);
+          break;
+        case 'slide-up':
+          cameraY += viewportHeight * (currentIndexInSiblings - prevIndexInSiblings);
+          break;
+      }
+    }
+  }
+
+  // Render root slides side by side
+  const renderRootSlides = () => {
+    return slideTree.root.map((node, idx) => {
+      const transition = node.props.transition || 'slide-right';
+      let xOffset = 0;
+      let yOffset = 0;
+
+      // Position based on transition type
+      if (idx > 0) {
+        switch (transition) {
+          case 'slide-right':
+            xOffset = viewportWidth * idx;
+            break;
+          case 'slide-left':
+            xOffset = -viewportWidth * idx;
+            break;
+          case 'slide-down':
+            yOffset = viewportHeight * idx;
+            break;
+          case 'slide-up':
+            yOffset = -viewportHeight * idx;
+            break;
+        }
+      }
+
+      return (
+        <div
+          key={node.index}
+          className="absolute"
+          style={{
+            left: xOffset,
+            top: yOffset,
+            width: viewportWidth,
+            height: viewportHeight,
+          }}
+        >
+          {renderSlideNode(node)}
+        </div>
+      );
+    });
+  };
 
   return (
     <div className={`w-screen h-screen overflow-hidden ${defaultBackground} ${className}`}>
-      {/* Animated viewport/camera */}
       <motion.div
         className="w-full h-full"
         animate={{
-          x: viewportX,
-          y: viewportY,
+          x: cameraX,
+          y: cameraY,
           scale: cameraScale,
         }}
         transition={{
@@ -249,25 +324,10 @@ export function Presentation({
           ease: [0.32, 0.72, 0, 1],
         }}
         style={{
-          transformOrigin: '0 0',
+          transformOrigin: 'center center',
         }}
       >
-        {/* Render all slides in their spatial positions */}
-        {slideLayouts.map((layout) => (
-          <div
-            key={layout.index}
-            className="absolute"
-            style={{
-              left: layout.x,
-              top: layout.y,
-              width: viewportWidth * layout.scale,
-              height: viewportHeight * layout.scale,
-              transformOrigin: 'top left',
-            }}
-          >
-            {layout.element}
-          </div>
-        ))}
+        {renderRootSlides()}
       </motion.div>
 
       {showProgress && (
