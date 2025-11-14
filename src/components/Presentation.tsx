@@ -70,16 +70,10 @@ export function Presentation({
           node.parent = prevNode;
           prevNode.children.push(node);
         } else {
-          // This slide is a sibling - needs a new root or share parent
-          // Find the appropriate parent level
-          let targetParent = prevNode.parent;
-          node.parent = targetParent;
-
-          if (targetParent) {
-            targetParent.children.push(node);
-          } else {
-            rootNodes.push(node);
-          }
+          // Non-zoom transition: return to root level
+          // This creates a new root-level slide
+          node.parent = null;
+          rootNodes.push(node);
         }
       }
     }
@@ -209,89 +203,50 @@ export function Presentation({
   // Calculate camera transform for current slide
   const path = getPathToSlide(currentSlide);
 
-  // Calculate cumulative transform to reach current slide
+  const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
+  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
+
+  // Start with camera at origin
   let cameraX = 0;
   let cameraY = 0;
   let cameraScale = 1;
 
-  const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
-  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
+  // First, position camera for the root node in the path
+  const rootNode = path[0];
+  const rootIndex = slideTree.root.findIndex(n => n.index === rootNode.index);
 
-  // For each node in the path (except the current), apply its transform
+  if (rootIndex > 0) {
+    // Position based on previous root nodes
+    // For now, just offset by viewport width per root node
+    cameraX = -viewportWidth * rootIndex;
+  }
+
+  // Then, apply zoom transforms for each child in the path
   for (let i = 1; i < path.length; i++) {
     const node = path[i];
     const zoomFrom = node.props.zoomFrom;
 
     if (zoomFrom) {
-      // Convert percentage to viewport coordinates
+      // Scale the camera first
+      const scale = zoomFrom.scale || 0.1;
+      cameraScale = cameraScale / scale;
+
+      // Then translate to the zoom position (accounting for current scale)
       const offsetX = ((zoomFrom.x - 50) / 100) * viewportWidth;
       const offsetY = ((zoomFrom.y - 50) / 100) * viewportHeight;
-      const scale = zoomFrom.scale || 0.1;
 
-      // Apply transform
-      // We need to zoom into this position
-      cameraX = cameraX - offsetX;
-      cameraY = cameraY - offsetY;
-      cameraScale = cameraScale / scale;
-    }
-  }
-
-  // Handle sibling slides (non-zoom transitions)
-  const currentNode = path[path.length - 1];
-  const prevNode = currentSlide > 0 ? slideTree.flat[currentSlide - 1] : null;
-
-  if (prevNode && prevNode.parent === currentNode.parent) {
-    // Siblings - calculate slide offset
-    const transition = currentNode.props.transition || 'slide-right';
-
-    // Count how many slides at this level we've moved through
-    const parent = currentNode.parent;
-    const siblings = parent ? parent.children : slideTree.root;
-    const currentIndexInSiblings = siblings.findIndex(n => n.index === currentSlide);
-    const prevIndexInSiblings = siblings.findIndex(n => n.index === currentSlide - 1);
-
-    if (prevIndexInSiblings >= 0 && currentIndexInSiblings > prevIndexInSiblings) {
-      switch (transition) {
-        case 'slide-right':
-          cameraX -= viewportWidth * (currentIndexInSiblings - prevIndexInSiblings);
-          break;
-        case 'slide-left':
-          cameraX += viewportWidth * (currentIndexInSiblings - prevIndexInSiblings);
-          break;
-        case 'slide-down':
-          cameraY -= viewportHeight * (currentIndexInSiblings - prevIndexInSiblings);
-          break;
-        case 'slide-up':
-          cameraY += viewportHeight * (currentIndexInSiblings - prevIndexInSiblings);
-          break;
-      }
+      // These offsets need to be scaled by the NEW camera scale
+      cameraX = cameraX - offsetX * cameraScale;
+      cameraY = cameraY - offsetY * cameraScale;
     }
   }
 
   // Render root slides side by side
   const renderRootSlides = () => {
     return slideTree.root.map((node, idx) => {
-      const transition = node.props.transition || 'slide-right';
-      let xOffset = 0;
-      let yOffset = 0;
-
-      // Position based on transition type
-      if (idx > 0) {
-        switch (transition) {
-          case 'slide-right':
-            xOffset = viewportWidth * idx;
-            break;
-          case 'slide-left':
-            xOffset = -viewportWidth * idx;
-            break;
-          case 'slide-down':
-            yOffset = viewportHeight * idx;
-            break;
-          case 'slide-up':
-            yOffset = -viewportHeight * idx;
-            break;
-        }
-      }
+      // Simply position root slides horizontally for now
+      const xOffset = viewportWidth * idx;
+      const yOffset = 0;
 
       return (
         <div
