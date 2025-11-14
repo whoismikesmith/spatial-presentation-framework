@@ -1,0 +1,56 @@
+{
+  "name": "slide-zoom-present",
+  "version": "0.1.0",
+  "description": "A React-based presentation framework with spatial transitions and zoom effects",
+  "type": "module",
+  "main": "./dist/slide-zoom-present.umd.cjs",
+  "module": "./dist/slide-zoom-present.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/slide-zoom-present.js",
+      "require": "./dist/slide-zoom-present.umd.cjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./styles.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "demo": "vite demo"
+  },
+  "keywords": [
+    "react",
+    "presentation",
+    "slides",
+    "zoom",
+    "spatial",
+    "framework"
+  ],
+  "author": "",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.66",
+    "@types/react-dom": "^18.2.22",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.18",
+    "postcss": "^8.4.35",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.2.2",
+    "vite": "^5.1.4",
+    "vite-plugin-dts": "^3.7.3"
+  },
+  "dependencies": {
+    "framer-motion": "^11.0.5"
+  }
+}
