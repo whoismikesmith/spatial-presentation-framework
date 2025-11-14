@@ -1,23 +1,19 @@
-import { ReactElement, useState, Children, useCallback, isValidElement, ReactNode } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ReactElement, useState, Children, useCallback, isValidElement, ReactNode, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { PresentationProps, SlideProps } from '../types';
 import { useKeyboardNavigation } from '../hooks/useKeyboardNavigation';
 import { ProgressIndicator } from './ProgressIndicator';
 
+interface SlideLayout {
+  index: number;
+  x: number;
+  y: number;
+  scale: number;
+  element: ReactNode;
+}
+
 /**
  * Main presentation wrapper component
- *
- * @example
- * ```tsx
- * <Presentation showProgress>
- *   <Slide transition="slide-right">
- *     <h1>Slide 1</h1>
- *   </Slide>
- *   <Slide transition="zoom-in" zoomFrom={{ x: 80, y: 20 }}>
- *     <h1>Slide 2</h1>
- *   </Slide>
- * </Presentation>
- * ```
  */
 export function Presentation({
   children,
@@ -30,23 +26,136 @@ export function Presentation({
   const slides = Children.toArray(children).filter(isValidElement);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isOverviewMode, setIsOverviewMode] = useState(false);
-  const [direction, setDirection] = useState<1 | -1>(1); // 1 for forward, -1 for backward
 
   const totalSlides = slides.length;
 
+  // Helper to safely get slide props
+  const getSlideProps = (element: ReactNode): Partial<SlideProps> => {
+    if (isValidElement<SlideProps>(element)) {
+      return element.props;
+    }
+    return {};
+  };
+
+  // Build spatial layout for all slides
+  const slideLayouts = useMemo((): SlideLayout[] => {
+    const layouts: SlideLayout[] = [];
+    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
+    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
+
+    for (let i = 0; i < slides.length; i++) {
+      const slideProps = getSlideProps(slides[i]);
+      const transition = slideProps.transition || 'slide-right';
+
+      // For the first slide, position at origin
+      if (i === 0) {
+        layouts.push({
+          index: i,
+          x: 0,
+          y: 0,
+          scale: 1,
+          element: slides[i],
+        });
+        continue;
+      }
+
+      // Calculate position based on transition from previous slide
+      const prevLayout = layouts[i - 1];
+      let newX = 0;
+      let newY = 0;
+      let newScale = 1;
+
+      switch (transition) {
+        case 'slide-right':
+          newX = prevLayout.x + viewportWidth;
+          newY = prevLayout.y;
+          newScale = 1;
+          break;
+        case 'slide-left':
+          newX = prevLayout.x - viewportWidth;
+          newY = prevLayout.y;
+          newScale = 1;
+          break;
+        case 'slide-down':
+          newX = prevLayout.x;
+          newY = prevLayout.y + viewportHeight;
+          newScale = 1;
+          break;
+        case 'slide-up':
+          newX = prevLayout.x;
+          newY = prevLayout.y - viewportHeight;
+          newScale = 1;
+          break;
+        case 'zoom-in': {
+          // This slide is nested within the previous slide
+          const zoomFrom = slideProps.zoomFrom;
+          if (zoomFrom) {
+            const zoomScale = zoomFrom.scale || 0.1;
+            // Calculate offset from parent's center (in percentage)
+            const offsetXPercent = (zoomFrom.x - 50) / 100;
+            const offsetYPercent = (zoomFrom.y - 50) / 100;
+
+            // Position relative to parent
+            // The child appears at the zoom position on the parent
+            // Parent center is at (prevLayout.x + vw/2, prevLayout.y + vh/2)
+            newX = prevLayout.x + offsetXPercent * viewportWidth;
+            newY = prevLayout.y + offsetYPercent * viewportHeight;
+            newScale = zoomScale;
+          } else {
+            // Fallback to center zoom
+            newX = prevLayout.x;
+            newY = prevLayout.y;
+            newScale = 0.1;
+          }
+          break;
+        }
+        case 'zoom-out': {
+          // This slide contains the previous slide
+          const zoomFrom = slideProps.zoomFrom;
+          if (zoomFrom) {
+            const zoomScale = zoomFrom.scale || 10;
+            const offsetXPercent = (zoomFrom.x - 50) / 100;
+            const offsetYPercent = (zoomFrom.y - 50) / 100;
+
+            // Calculate where this slide should be so prev slide appears at zoomFrom position
+            newX = prevLayout.x - offsetXPercent * viewportWidth;
+            newY = prevLayout.y - offsetYPercent * viewportHeight;
+            newScale = 1 / zoomScale;
+          } else {
+            newX = prevLayout.x;
+            newY = prevLayout.y;
+            newScale = 0.1;
+          }
+          break;
+        }
+        default:
+          newX = prevLayout.x + viewportWidth;
+          newY = prevLayout.y;
+          newScale = 1;
+      }
+
+      layouts.push({
+        index: i,
+        x: newX,
+        y: newY,
+        scale: newScale,
+        element: slides[i],
+      });
+    }
+
+    return layouts;
+  }, [slides]);
+
   const goToSlide = useCallback((index: number) => {
     if (index < 0 || index >= totalSlides) return;
-    const newDirection = index > currentSlide ? 1 : -1;
-    setDirection(newDirection);
     setCurrentSlide(index);
     onSlideChange?.(index, totalSlides);
-  }, [currentSlide, totalSlides, onSlideChange]);
+  }, [totalSlides, onSlideChange]);
 
   const nextSlide = useCallback(() => {
     if (isOverviewMode) {
       setIsOverviewMode(false);
     } else if (currentSlide < totalSlides - 1) {
-      setDirection(1);
       setCurrentSlide(currentSlide + 1);
       onSlideChange?.(currentSlide + 1, totalSlides);
     }
@@ -56,7 +165,6 @@ export function Presentation({
     if (isOverviewMode) {
       setIsOverviewMode(false);
     } else if (currentSlide > 0) {
-      setDirection(-1);
       setCurrentSlide(currentSlide - 1);
       onSlideChange?.(currentSlide - 1, totalSlides);
     }
@@ -71,111 +179,6 @@ export function Presentation({
     onPrevious: previousSlide,
     onToggleOverview: toggleOverview,
   });
-
-  // Helper to safely get slide props
-  const getSlideProps = (element: ReactNode): Partial<SlideProps> => {
-    if (isValidElement<SlideProps>(element)) {
-      return element.props;
-    }
-    return {};
-  };
-
-  // Get transition info from current slide
-  const currentSlideProps = getSlideProps(slides[currentSlide]);
-  const transition = currentSlideProps.transition || 'slide-right';
-  const zoomFrom = currentSlideProps.zoomFrom;
-
-  // Get zoomTo from previous slide (for zoom-out transitions)
-  const previousSlideProps = currentSlide > 0 ? getSlideProps(slides[currentSlide - 1]) : {};
-  const previousZoomTo = previousSlideProps.zoomTo;
-
-  // Calculate animation variants based on transition type
-  const getVariants = () => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    switch (transition) {
-      case 'slide-left':
-        return {
-          enter: { x: direction === 1 ? -width : width, opacity: 0 },
-          center: { x: 0, opacity: 1 },
-          exit: { x: direction === 1 ? width : -width, opacity: 0 },
-        };
-      case 'slide-right':
-        return {
-          enter: { x: direction === 1 ? width : -width, opacity: 0 },
-          center: { x: 0, opacity: 1 },
-          exit: { x: direction === 1 ? -width : width, opacity: 0 },
-        };
-      case 'slide-up':
-        return {
-          enter: { y: direction === 1 ? -height : height, opacity: 0 },
-          center: { y: 0, opacity: 1 },
-          exit: { y: direction === 1 ? height : -height, opacity: 0 },
-        };
-      case 'slide-down':
-        return {
-          enter: { y: direction === 1 ? height : -height, opacity: 0 },
-          center: { y: 0, opacity: 1 },
-          exit: { y: direction === 1 ? -height : height, opacity: 0 },
-        };
-      case 'zoom-in': {
-        const zoomPos = direction === 1 ? zoomFrom : previousZoomTo;
-        if (!zoomPos) {
-          // Fallback to center zoom
-          return {
-            enter: { scale: direction === 1 ? 0.1 : 2, opacity: 0 },
-            center: { scale: 1, opacity: 1 },
-            exit: { scale: direction === 1 ? 2 : 0.1, opacity: 0 },
-          };
-        }
-        const scale = zoomPos.scale || 0.1;
-        const offsetX = (zoomPos.x - 50) * (width / 100);
-        const offsetY = (zoomPos.y - 50) * (height / 100);
-
-        return {
-          enter: direction === 1
-            ? { scale, x: offsetX, y: offsetY, opacity: 0 }
-            : { scale: 1 / scale, x: -offsetX / scale, y: -offsetY / scale, opacity: 0 },
-          center: { scale: 1, x: 0, y: 0, opacity: 1 },
-          exit: direction === 1
-            ? { scale: 1 / scale, x: -offsetX / scale, y: -offsetY / scale, opacity: 0 }
-            : { scale, x: offsetX, y: offsetY, opacity: 0 },
-        };
-      }
-      case 'zoom-out': {
-        const zoomPos = direction === 1 ? zoomFrom : previousZoomTo;
-        if (!zoomPos) {
-          return {
-            enter: { scale: direction === 1 ? 10 : 0.5, opacity: 0 },
-            center: { scale: 1, opacity: 1 },
-            exit: { scale: direction === 1 ? 0.5 : 10, opacity: 0 },
-          };
-        }
-        const scale = zoomPos.scale || 10;
-        const offsetX = (zoomPos.x - 50) * (width / 100);
-        const offsetY = (zoomPos.y - 50) * (height / 100);
-
-        return {
-          enter: direction === 1
-            ? { scale, x: -offsetX * (scale - 1), y: -offsetY * (scale - 1), opacity: 0 }
-            : { scale: 1 / scale, x: offsetX, y: offsetY, opacity: 0 },
-          center: { scale: 1, x: 0, y: 0, opacity: 1 },
-          exit: direction === 1
-            ? { scale: 1 / scale, x: offsetX, y: offsetY, opacity: 0 }
-            : { scale, x: -offsetX * (scale - 1), y: -offsetY * (scale - 1), opacity: 0 },
-        };
-      }
-      default:
-        return {
-          enter: { x: width, opacity: 0 },
-          center: { x: 0, opacity: 1 },
-          exit: { x: -width, opacity: 0 },
-        };
-    }
-  };
-
-  const variants = getVariants();
 
   if (isOverviewMode) {
     return (
@@ -209,25 +212,63 @@ export function Presentation({
     );
   }
 
+  // Get current slide layout
+  const currentLayout = slideLayouts[currentSlide];
+  const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
+  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
+
+  // Calculate viewport transform to center on current slide
+  // Each slide's center is at (layout.x + viewportWidth/2 * layout.scale, layout.y + viewportHeight/2 * layout.scale)
+  // We want to move the canvas so this center is at the viewport center (viewportWidth/2, viewportHeight/2)
+  // After scaling by 1/layout.scale
+
+  const slideVisualCenterX = currentLayout.x + (viewportWidth / 2) * currentLayout.scale;
+  const slideVisualCenterY = currentLayout.y + (viewportHeight / 2) * currentLayout.scale;
+
+  const cameraScale = 1 / currentLayout.scale;
+
+  // After camera scaling, the slide center will be at:
+  // (slideVisualCenterX * cameraScale, slideVisualCenterY * cameraScale)
+  // We want this to be at (viewportWidth/2, viewportHeight/2)
+  // So we translate by:
+  const viewportX = viewportWidth / 2 - slideVisualCenterX * cameraScale;
+  const viewportY = viewportHeight / 2 - slideVisualCenterY * cameraScale;
+
   return (
     <div className={`w-screen h-screen overflow-hidden ${defaultBackground} ${className}`}>
-      <AnimatePresence mode="wait" custom={direction}>
-        <motion.div
-          key={currentSlide}
-          custom={direction}
-          variants={variants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{
-            duration: 0.8,
-            ease: [0.32, 0.72, 0, 1], // Custom easing for smooth feel
-          }}
-          className="absolute inset-0"
-        >
-          {slides[currentSlide]}
-        </motion.div>
-      </AnimatePresence>
+      {/* Animated viewport/camera */}
+      <motion.div
+        className="w-full h-full"
+        animate={{
+          x: viewportX,
+          y: viewportY,
+          scale: cameraScale,
+        }}
+        transition={{
+          duration: 0.8,
+          ease: [0.32, 0.72, 0, 1],
+        }}
+        style={{
+          transformOrigin: '0 0',
+        }}
+      >
+        {/* Render all slides in their spatial positions */}
+        {slideLayouts.map((layout) => (
+          <div
+            key={layout.index}
+            className="absolute"
+            style={{
+              left: layout.x,
+              top: layout.y,
+              width: viewportWidth * layout.scale,
+              height: viewportHeight * layout.scale,
+              transformOrigin: 'top left',
+            }}
+          >
+            {layout.element}
+          </div>
+        ))}
+      </motion.div>
 
       {showProgress && (
         <ProgressIndicator

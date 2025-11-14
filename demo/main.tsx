@@ -15,173 +15,131 @@ function DemoPresentation() {
       <Slide transition="slide-right" background="bg-gradient-to-br from-blue-600 to-purple-700">
         <div className="text-center text-white p-12">
           <h1 className="text-7xl font-bold mb-6">Slide Zoom Present</h1>
-          <p className="text-3xl opacity-90">A spatial presentation framework for React</p>
+          <p className="text-3xl opacity-90">Spatial presentations with React</p>
           <p className="text-xl mt-8 opacity-70">Press Space or → to continue</p>
         </div>
       </Slide>
 
-      {/* Slide 2: Features slide */}
-      <Slide transition="slide-left" background="bg-gradient-to-br from-emerald-500 to-teal-600">
-        <div className="text-white p-16 max-w-4xl">
-          <h2 className="text-6xl font-bold mb-8">Features</h2>
-          <ul className="text-3xl space-y-4">
-            <li className="flex items-start">
-              <span className="mr-4">✓</span>
-              <span>Smooth spatial transitions</span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-4">✓</span>
-              <span>Zoom in/out effects</span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-4">✓</span>
-              <span>Overview mode (press Escape)</span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-4">✓</span>
-              <span>Keyboard navigation</span>
-            </li>
-          </ul>
-        </div>
-      </Slide>
+      {/* Slide 2: Explain zoom with visual indicator */}
+      <Slide transition="slide-right" background="bg-gradient-to-br from-purple-600 to-pink-600">
+        <div className="text-white p-16">
+          <h2 className="text-6xl font-bold mb-8">Zoom Transitions</h2>
+          <p className="text-3xl mb-12">The next slide is already HERE ➜</p>
 
-      {/* Slide 3: Transition to zoom example */}
-      <Slide transition="slide-down" background="bg-gradient-to-br from-orange-500 to-red-600">
-        <div className="text-white p-16 text-center">
-          <h2 className="text-6xl font-bold mb-8">Let's explore zoom transitions</h2>
-          <div className="relative w-full max-w-2xl mx-auto h-64 border-4 border-white rounded-lg p-8">
-            <p className="text-2xl mb-4">This is our current view</p>
-            <div className="absolute bottom-8 right-8 w-24 h-24 bg-purple-600 rounded-full flex items-center justify-center text-sm border-4 border-white">
-              Next slide is here
-            </div>
+          {/* Visual indicator showing where next slide will be */}
+          <div className="absolute bottom-16 right-16 border-4 border-yellow-400 rounded-lg p-2">
+            <div className="text-yellow-400 text-sm mb-1">← Next slide is here!</div>
+            <div className="w-32 h-32 bg-yellow-400 opacity-20 rounded"></div>
           </div>
-          <p className="text-xl mt-8 opacity-80">Watch as we zoom into that circle →</p>
         </div>
       </Slide>
 
-      {/* Slide 4: Zoom in example */}
+      {/* Slide 3: This zooms in from bottom-right of previous slide */}
       <Slide
         transition="zoom-in"
-        zoomFrom={{ x: 80, y: 65, scale: 0.12 }}
-        background="bg-gradient-to-br from-purple-600 to-pink-600"
-      >
-        <div className="text-white p-16 text-center">
-          <h2 className="text-6xl font-bold mb-8">Zoomed In!</h2>
-          <p className="text-3xl">We just zoomed into this slide from a small circle on the previous slide</p>
-          <div className="mt-12 grid grid-cols-2 gap-8 max-w-3xl mx-auto">
-            <div className="bg-white bg-opacity-20 p-6 rounded-lg">
-              <h3 className="text-2xl font-bold mb-2">Detail 1</h3>
-              <p className="text-lg">More information here</p>
-            </div>
-            <div className="bg-white bg-opacity-20 p-6 rounded-lg">
-              <h3 className="text-2xl font-bold mb-2">Detail 2</h3>
-              <p className="text-lg">And here as well</p>
-            </div>
-          </div>
-        </div>
-      </Slide>
-
-      {/* Slide 5: Another level deeper */}
-      <Slide transition="slide-up" background="bg-gradient-to-br from-cyan-500 to-blue-600">
-        <div className="text-white p-16 text-center">
-          <h2 className="text-6xl font-bold mb-8">Going Deeper</h2>
-          <p className="text-3xl mb-8">Let's zoom in even further</p>
-          <div className="grid grid-cols-3 gap-6 max-w-4xl mx-auto">
-            <div className="bg-white bg-opacity-20 p-8 rounded-lg h-40 flex items-center justify-center">
-              <span className="text-2xl">Topic A</span>
-            </div>
-            <div className="bg-white bg-opacity-20 p-8 rounded-lg h-40 flex items-center justify-center">
-              <span className="text-2xl">Topic B</span>
-            </div>
-            <div className="bg-gradient-to-br from-yellow-400 to-orange-500 p-8 rounded-lg h-40 flex items-center justify-center border-4 border-white">
-              <span className="text-2xl font-bold">Focus Here</span>
-            </div>
-          </div>
-        </div>
-      </Slide>
-
-      {/* Slide 6: Deep zoom */}
-      <Slide
-        transition="zoom-in"
-        zoomFrom={{ x: 75, y: 60, scale: 0.15 }}
+        zoomFrom={{ x: 85, y: 75, scale: 0.08 }}
         background="bg-gradient-to-br from-yellow-400 to-orange-500"
       >
         <div className="text-white p-16 text-center">
-          <h2 className="text-7xl font-bold mb-8">Deep Focus</h2>
-          <p className="text-4xl">This is a detailed view of our focus area</p>
-          <div className="mt-12 bg-white bg-opacity-30 p-8 rounded-lg max-w-2xl mx-auto">
-            <p className="text-2xl leading-relaxed">
-              Notice how we zoomed into the bottom-right box from the previous slide.
-              This creates a sense of drilling down into details.
-            </p>
+          <h2 className="text-7xl font-bold mb-8">Zoomed In!</h2>
+          <p className="text-4xl">We just zoomed into this slide from the bottom-right corner of the previous slide</p>
+          <p className="text-2xl mt-8 opacity-80">The slide was already there - tiny - and we zoomed into it!</p>
+        </div>
+      </Slide>
+
+      {/* Slide 4: Regular slide transition */}
+      <Slide transition="slide-left" background="bg-gradient-to-br from-emerald-500 to-teal-600">
+        <div className="text-white p-16">
+          <h2 className="text-6xl font-bold mb-8">Multi-Level Zoom</h2>
+          <p className="text-3xl mb-8">Next, we'll zoom twice in a row</p>
+          <p className="text-2xl opacity-80">This creates a nested effect - zooming deeper into details</p>
+
+          {/* Indicator for next zoom */}
+          <div className="absolute top-1/2 right-20 transform -translate-y-1/2">
+            <div className="border-4 border-blue-400 rounded-full p-2">
+              <div className="w-24 h-24 bg-blue-400 opacity-20 rounded-full"></div>
+            </div>
+            <div className="text-blue-400 text-sm mt-2 text-center">Level 1 →</div>
           </div>
         </div>
       </Slide>
 
-      {/* Slide 7: Zoom out example */}
+      {/* Slide 5: First level zoom */}
       <Slide
-        transition="zoom-out"
-        zoomFrom={{ x: 50, y: 50, scale: 8 }}
-        background="bg-gradient-to-br from-indigo-600 to-purple-700"
+        transition="zoom-in"
+        zoomFrom={{ x: 80, y: 50, scale: 0.12 }}
+        background="bg-gradient-to-br from-cyan-500 to-blue-600"
       >
         <div className="text-white p-16 text-center">
-          <h2 className="text-6xl font-bold mb-8">Zooming Out</h2>
-          <p className="text-3xl">We can also zoom out to show the bigger picture</p>
-          <div className="mt-12 max-w-3xl mx-auto">
-            <div className="grid grid-cols-4 gap-4">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <div
-                  key={i}
-                  className="bg-white bg-opacity-20 p-6 rounded-lg aspect-square flex items-center justify-center text-xl"
-                >
-                  {i}
-                </div>
-              ))}
+          <h2 className="text-6xl font-bold mb-8">Level 1</h2>
+          <p className="text-3xl mb-8">We zoomed in once</p>
+          <p className="text-2xl opacity-80 mb-12">But there's an even deeper level...</p>
+
+          {/* Indicator for next nested zoom */}
+          <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2">
+            <div className="text-pink-400 text-sm mb-1 text-center">↓ Level 2</div>
+            <div className="border-4 border-pink-400 rounded-lg p-1">
+              <div className="w-20 h-20 bg-pink-400 opacity-20 rounded"></div>
             </div>
           </div>
         </div>
       </Slide>
 
-      {/* Slide 8: All directions */}
-      <Slide transition="slide-right" background="bg-gradient-to-br from-pink-500 to-rose-600">
+      {/* Slide 6: Second level zoom (nested within previous) */}
+      <Slide
+        transition="zoom-in"
+        zoomFrom={{ x: 50, y: 80, scale: 0.10 }}
+        background="bg-gradient-to-br from-pink-500 to-rose-600"
+      >
         <div className="text-white p-16 text-center">
-          <h2 className="text-6xl font-bold mb-8">Multiple Transitions</h2>
-          <p className="text-3xl mb-8">Slides can transition in any direction:</p>
-          <div className="grid grid-cols-2 gap-8 max-w-3xl mx-auto text-2xl">
+          <h2 className="text-7xl font-bold mb-8">Level 2!</h2>
+          <p className="text-4xl mb-4">Deep zoom achieved</p>
+          <p className="text-2xl opacity-80">This slide was nested inside the previous slide,</p>
+          <p className="text-2xl opacity-80">which was nested in the slide before that!</p>
+          <div className="mt-12 bg-white bg-opacity-20 p-8 rounded-lg inline-block">
+            <p className="text-xl">🎯 This is the "infinite canvas" effect</p>
+          </div>
+        </div>
+      </Slide>
+
+      {/* Slide 7: Back to regular slides */}
+      <Slide transition="slide-up" background="bg-gradient-to-br from-indigo-600 to-purple-700">
+        <div className="text-white p-16 text-center">
+          <h2 className="text-6xl font-bold mb-8">Slide Transitions</h2>
+          <p className="text-3xl mb-8">Not everything needs to zoom</p>
+          <p className="text-2xl opacity-80">You can mix slide and zoom transitions</p>
+          <div className="mt-12 grid grid-cols-2 gap-8 max-w-3xl mx-auto">
             <div className="bg-white bg-opacity-20 p-6 rounded-lg">
-              ← Slide Left
+              <h3 className="text-2xl mb-2">← → Horizontal</h3>
+              <p>slide-left, slide-right</p>
             </div>
             <div className="bg-white bg-opacity-20 p-6 rounded-lg">
-              → Slide Right
-            </div>
-            <div className="bg-white bg-opacity-20 p-6 rounded-lg">
-              ↑ Slide Up
-            </div>
-            <div className="bg-white bg-opacity-20 p-6 rounded-lg">
-              ↓ Slide Down
+              <h3 className="text-2xl mb-2">↑ ↓ Vertical</h3>
+              <p>slide-up, slide-down</p>
             </div>
           </div>
         </div>
       </Slide>
 
-      {/* Slide 9: Overview mode */}
-      <Slide transition="slide-up" background="bg-gradient-to-br from-green-500 to-emerald-600">
+      {/* Slide 8: Overview mode */}
+      <Slide transition="slide-right" background="bg-gradient-to-br from-green-500 to-emerald-600">
         <div className="text-white p-16 text-center">
           <h2 className="text-6xl font-bold mb-8">Overview Mode</h2>
-          <p className="text-4xl mb-8">Press <kbd className="px-4 py-2 bg-white text-green-600 rounded font-mono">Escape</kbd> to see all slides</p>
-          <p className="text-2xl opacity-80">Click any slide to jump to it</p>
-          <p className="text-2xl opacity-80 mt-4">Press Escape again to return to presentation mode</p>
+          <p className="text-4xl mb-8">Press <kbd className="px-4 py-2 bg-white text-green-600 rounded font-mono">Escape</kbd></p>
+          <p className="text-2xl opacity-80">See all slides at once</p>
+          <p className="text-2xl opacity-80 mt-4">Click any slide to jump to it</p>
         </div>
       </Slide>
 
-      {/* Slide 10: Final slide */}
-      <Slide transition="zoom-in" zoomFrom={{ x: 50, y: 50, scale: 0.05 }} background="bg-gradient-to-br from-slate-800 to-slate-900">
+      {/* Slide 9: Final slide */}
+      <Slide transition="slide-left" background="bg-gradient-to-br from-slate-800 to-slate-900">
         <div className="text-white p-16 text-center">
-          <h2 className="text-7xl font-bold mb-8">Thank You!</h2>
-          <p className="text-3xl mb-8">Ready to create your own spatial presentations?</p>
-          <div className="text-xl opacity-70 space-y-2">
+          <h2 className="text-7xl font-bold mb-8">Ready to Build?</h2>
+          <p className="text-3xl mb-4">Create your own spatial presentations</p>
+          <div className="mt-12 text-xl opacity-70 space-y-2">
             <p>← Press left arrow to go back</p>
             <p>Press Escape to see the overview</p>
+            <p>Press Space or → to cycle through again</p>
           </div>
         </div>
       </Slide>
