@@ -1,5 +1,6 @@
 export { Presentation } from './components/Presentation';
 export { Slide } from './components/Slide';
+export { Fragment } from './components/Fragment';
 export { ProgressIndicator } from './components/ProgressIndicator';
 
 export type {

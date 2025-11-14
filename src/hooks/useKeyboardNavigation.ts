@@ -4,6 +4,7 @@ interface UseKeyboardNavigationProps {
   onNext: () => void;
   onPrevious: () => void;
   onToggleOverview: () => void;
+  onToggleWorldView: () => void;
   enabled?: boolean;
 }
 
@@ -11,6 +12,7 @@ export function useKeyboardNavigation({
   onNext,
   onPrevious,
   onToggleOverview,
+  onToggleWorldView,
   enabled = true,
 }: UseKeyboardNavigationProps): void {
   useEffect(() => {
@@ -18,7 +20,7 @@ export function useKeyboardNavigation({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       // Prevent default behavior for presentation controls
-      const presentationKeys = [' ', 'ArrowLeft', 'ArrowRight', 'Escape'];
+      const presentationKeys = [' ', 'ArrowLeft', 'ArrowRight', 'Escape', 'w', 'W'];
       if (presentationKeys.includes(event.key)) {
         event.preventDefault();
       }
@@ -34,6 +36,10 @@ export function useKeyboardNavigation({
         case 'Escape': // Escape
           onToggleOverview();
           break;
+        case 'w':
+        case 'W': // W key for world view
+          onToggleWorldView();
+          break;
       }
     };
 
@@ -42,5 +48,5 @@ export function useKeyboardNavigation({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [onNext, onPrevious, onToggleOverview, enabled]);
+  }, [onNext, onPrevious, onToggleOverview, onToggleWorldView, enabled]);
 }

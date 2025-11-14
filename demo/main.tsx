@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { Presentation, Slide } from '../src';
+import { Presentation, Slide, Fragment } from '../src';
 import '../src/styles.css';
 import './demo.css';
 
@@ -20,24 +20,164 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 2: Explain zoom with visual indicator */}
-      <Slide transition="slide-right" background="bg-gradient-to-br from-purple-600 to-pink-600">
+      {/* Slide 2: Fragment example */}
+      <Slide transition="slide-right" background="bg-gradient-to-br from-green-600 to-teal-600">
         <div className="text-white p-16">
-          <h2 className="text-6xl font-bold mb-8">Zoom Transitions</h2>
-          <p className="text-3xl mb-12">The next slide is already HERE ➜</p>
-
-          {/* Visual indicator showing where next slide will be */}
-          <div className="absolute bottom-16 right-16 border-4 border-yellow-400 rounded-lg p-2">
-            <div className="text-yellow-400 text-sm mb-1">← Next slide is here!</div>
-            <div className="w-32 h-32 bg-yellow-400 opacity-20 rounded"></div>
+          <h2 className="text-6xl font-bold mb-8">Incremental Reveals</h2>
+          <p className="text-3xl mb-8">Press Space to reveal items one by one:</p>
+          <div className="text-2xl space-y-4">
+            <Fragment index={0} animation="slide-up">
+              <div className="flex items-center gap-4">
+                <span className="text-4xl">✓</span>
+                <span>First point appears</span>
+              </div>
+            </Fragment>
+            <Fragment index={1} animation="slide-up">
+              <div className="flex items-center gap-4">
+                <span className="text-4xl">✓</span>
+                <span>Then the second point</span>
+              </div>
+            </Fragment>
+            <Fragment index={2} animation="slide-up">
+              <div className="flex items-center gap-4">
+                <span className="text-4xl">✓</span>
+                <span>And finally the third point</span>
+              </div>
+            </Fragment>
+            <Fragment index={3} animation="fade">
+              <div className="mt-8 bg-white bg-opacity-20 p-6 rounded-lg">
+                <p className="text-xl">Each fragment can have its own animation style!</p>
+              </div>
+            </Fragment>
           </div>
         </div>
       </Slide>
 
-      {/* Slide 3: This zooms in from bottom-right of previous slide */}
+      {/* Slide 3: Vertical transitions intro */}
+      <Slide transition="slide-right" background="bg-gradient-to-br from-purple-600 to-indigo-700">
+        <div className="text-white p-16 text-center">
+          <h2 className="text-6xl font-bold mb-8">Vertical Transitions</h2>
+          <p className="text-3xl mb-8">Slides can move in any direction</p>
+          <div className="flex justify-center gap-12 mt-16">
+            <div className="text-center">
+              <div className="text-7xl mb-4">↑</div>
+              <p className="text-2xl">slide-up</p>
+            </div>
+            <div className="text-center">
+              <div className="text-7xl mb-4">↓</div>
+              <p className="text-2xl">slide-down</p>
+            </div>
+          </div>
+          <p className="text-xl mt-12 opacity-70">Press Space to slide down ↓</p>
+        </div>
+      </Slide>
+
+      {/* Slide 4: Slide down demo */}
+      <Slide transition="slide-down" background="bg-gradient-to-br from-pink-600 to-rose-700">
+        <div className="text-white p-16 text-center">
+          <h2 className="text-6xl font-bold mb-8">Sliding Down</h2>
+          <p className="text-3xl mb-8">This slide came from above</p>
+          <div className="text-7xl my-12">⬇️</div>
+          <p className="text-2xl opacity-80">Great for showing hierarchy or progression</p>
+          <p className="text-xl mt-12 opacity-70">Press Space to slide up ↑</p>
+        </div>
+      </Slide>
+
+      {/* Slide 5: Slide up demo */}
+      <Slide transition="slide-up" background="bg-gradient-to-br from-cyan-600 to-blue-700">
+        <div className="text-white p-16 text-center">
+          <h2 className="text-6xl font-bold mb-8">Sliding Up</h2>
+          <p className="text-3xl mb-8">This slide came from below</p>
+          <div className="text-7xl my-12">⬆️</div>
+          <p className="text-2xl opacity-80">Perfect for reveals and emphasis</p>
+          <p className="text-xl mt-12 opacity-70">Press Space to continue →</p>
+        </div>
+      </Slide>
+
+      {/* Slide 6: Image on left, content on right */}
+      <Slide transition="slide-right" background="bg-gradient-to-br from-indigo-600 to-blue-700">
+        <div className="flex items-center h-full p-12 gap-8">
+          <div style={{ flex: '1.4' }} className="h-full flex items-center">
+            <img
+              src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&q=80"
+              alt="Earth from space"
+              className="w-full h-full object-cover rounded-xl shadow-2xl"
+              style={{ maxHeight: '90vh' }}
+            />
+          </div>
+          <div style={{ flex: '1' }} className="text-white">
+            <h2 className="text-5xl font-bold mb-6">Common Layouts</h2>
+            <p className="text-xl mb-5">Image on left, content on right:</p>
+            <ul className="text-lg space-y-3">
+              <li className="flex items-start gap-3">
+                <span className="text-2xl">🌍</span>
+                <span>Perfect for showcasing visuals</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-2xl">📊</span>
+                <span>Great for data visualization</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-2xl">✨</span>
+                <span>Keeps audience engaged</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-2xl">🎯</span>
+                <span>Clean and professional</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </Slide>
+
+      {/* Slide 7: Content on left, image on right */}
+      <Slide transition="slide-left" background="bg-gradient-to-br from-emerald-600 to-teal-700">
+        <div className="flex items-center h-full p-12 gap-8">
+          <div style={{ flex: '1' }} className="text-white">
+            <h2 className="text-5xl font-bold mb-6">Reverse Layout</h2>
+            <p className="text-xl mb-5">Content on left, image on right:</p>
+            <ul className="text-lg space-y-3">
+              <li className="flex items-start gap-3">
+                <span className="text-2xl">🔄</span>
+                <span>Mix layouts for variety</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-2xl">🎨</span>
+                <span>Break visual monotony</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-2xl">📱</span>
+                <span>Works with any content type</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-2xl">💡</span>
+                <span>Flexible and responsive</span>
+              </li>
+            </ul>
+          </div>
+          <div style={{ flex: '1.4' }} className="h-full flex items-center">
+            <img
+              src="https://images.unsplash.com/photo-1639322537228-f710d846310a?w=1200&q=80"
+              alt="Code on screen"
+              className="w-full h-full object-cover rounded-xl shadow-2xl"
+              style={{ maxHeight: '90vh' }}
+            />
+          </div>
+        </div>
+      </Slide>
+
+      {/* Slide 5: Explain zoom with visual indicator */}
+      <Slide transition="slide-right" background="bg-gradient-to-br from-purple-600 to-pink-600">
+        <div className="text-white p-16">
+          <h2 className="text-6xl font-bold mb-8">Zoom Transitions</h2>
+          <p className="text-3xl mb-12">The next slide is already HERE ➜</p>
+        </div>
+      </Slide>
+
+      {/* Slide 6: This zooms in from bottom-right of previous slide */}
       <Slide
         transition="zoom-in"
-        zoomFrom={{ x: 85, y: 75, scale: 0.08 }}
+        zoomFrom={{ x: 85, y: 35, scale: 0.05 }}
         background="bg-gradient-to-br from-yellow-400 to-orange-500"
       >
         <div className="text-white p-16 text-center">
@@ -47,7 +187,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 4: Regular slide transition */}
+      {/* Slide 7: Regular slide transition */}
       <Slide transition="slide-left" background="bg-gradient-to-br from-emerald-500 to-teal-600">
         <div className="text-white p-16">
           <h2 className="text-6xl font-bold mb-8">Multi-Level Zoom</h2>
@@ -64,7 +204,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 5: First level zoom */}
+      {/* Slide 8: First level zoom */}
       <Slide
         transition="zoom-in"
         zoomFrom={{ x: 80, y: 50, scale: 0.12 }}
@@ -85,7 +225,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 6: Second level zoom (nested within previous) */}
+      {/* Slide 9: Second level zoom (nested within previous) */}
       <Slide
         transition="zoom-in"
         zoomFrom={{ x: 50, y: 80, scale: 0.10 }}
@@ -102,7 +242,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 7: Back to regular slides */}
+      {/* Slide 10: Back to regular slides */}
       <Slide transition="slide-up" background="bg-gradient-to-br from-indigo-600 to-purple-700">
         <div className="text-white p-16 text-center">
           <h2 className="text-6xl font-bold mb-8">Slide Transitions</h2>
@@ -121,7 +261,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 8: Overview mode */}
+      {/* Slide 11: Overview mode */}
       <Slide transition="slide-right" background="bg-gradient-to-br from-green-500 to-emerald-600">
         <div className="text-white p-16 text-center">
           <h2 className="text-6xl font-bold mb-8">Overview Mode</h2>
@@ -131,7 +271,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 9: Start at deepest level (root slide, but conceptually deep) */}
+      {/* Slide 12: Start at deepest level (root slide, but conceptually deep) */}
       <Slide transition="slide-right" background="bg-gradient-to-br from-cyan-400 to-blue-500">
         <div className="text-white p-16 text-center">
           <h2 className="text-7xl font-bold mb-8">Deep Detail View</h2>
@@ -143,7 +283,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 10: Zoom out to first level (this slide contains the previous slide tiny) */}
+      {/* Slide 13: Zoom out to first level (this slide contains the previous slide tiny) */}
       <Slide
         transition="zoom-out"
         zoomFrom={{ x: 70, y: 60, scale: 0.12 }}
@@ -157,7 +297,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 11: Zoom out to overview level (this contains previous slide tiny) */}
+      {/* Slide 14: Zoom out to overview level (this contains previous slide tiny) */}
       <Slide
         transition="zoom-out"
         zoomFrom={{ x: 50, y: 50, scale: 0.15 }}
@@ -173,7 +313,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 12: Return to regular slides */}
+      {/* Slide 15: Return to regular slides */}
       <Slide transition="slide-up" background="bg-gradient-to-br from-rose-500 to-pink-600">
         <div className="text-white p-16 text-center">
           <h2 className="text-6xl font-bold mb-8">Back to Root Level</h2>
@@ -182,7 +322,7 @@ function DemoPresentation() {
         </div>
       </Slide>
 
-      {/* Slide 13: Final slide */}
+      {/* Slide 16: Final slide */}
       <Slide transition="slide-left" background="bg-gradient-to-br from-slate-800 to-slate-900">
         <div className="text-white p-16 text-center">
           <h2 className="text-7xl font-bold mb-8">Ready to Build?</h2>
