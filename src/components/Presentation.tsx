@@ -243,7 +243,14 @@ export function Presentation({
   // Walk down the path applying zoom offsets
   for (let i = 1; i < path.length; i++) {
     const node = path[i];
-    const zoomFrom = node.props.zoomFrom;
+    const prevNode = path[i - 1];
+
+    // Determine if this is a zoom-in or zoom-out relationship
+    const isZoomOut = node.index < prevNode.index;
+
+    // For zoom-out, the PARENT (prevNode) specifies where the child (node) appears
+    // For zoom-in, the CHILD (node) specifies where it appears
+    const zoomFrom = isZoomOut ? prevNode.props.zoomFrom : node.props.zoomFrom;
 
     if (zoomFrom) {
       const scale = zoomFrom.scale || 0.1;
