@@ -197,7 +197,7 @@ export function Presentation({
     return (
       <div className={`w-screen h-screen overflow-auto ${defaultBackground} ${className}`}>
         <div className="p-8">
-          <div className="grid grid-cols-4 gap-4 auto-rows-fr">
+          <div className="grid grid-cols-4 gap-4">
             {slides.map((slide, index) => (
               <button
                 key={index}
@@ -206,15 +206,16 @@ export function Presentation({
                   setIsOverviewMode(false);
                 }}
                 className={`
-                  relative aspect-video border-2 rounded-lg overflow-hidden
+                  relative aspect-video border-2 rounded-lg overflow-hidden bg-slate-800
                   transition-all duration-200 hover:scale-105 hover:shadow-xl
                   ${index === currentSlide ? 'border-blue-500 ring-4 ring-blue-300' : 'border-gray-300'}
                 `}
               >
-                <div className="absolute inset-0 scale-[0.3] origin-top-left pointer-events-none">
+                {/* Render slide to fit the preview box */}
+                <div className="absolute inset-0 w-full h-full pointer-events-none">
                   {slide}
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-xs py-1 px-2">
+                <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 text-white text-sm py-2 px-3 font-medium z-10">
                   {index + 1}
                 </div>
               </button>
