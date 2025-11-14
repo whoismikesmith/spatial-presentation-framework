@@ -206,40 +206,39 @@ export function Presentation({
   const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1920;
   const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 1080;
 
-  // Start with camera at origin
-  let cameraX = 0;
-  let cameraY = 0;
-  let cameraScale = 1;
-
-  // First, position camera for the root node in the path
+  // Calculate absolute world position and scale of current slide
   const rootNode = path[0];
   const rootIndex = slideTree.root.findIndex(n => n.index === rootNode.index);
 
-  if (rootIndex > 0) {
-    // Position based on previous root nodes
-    // For now, just offset by viewport width per root node
-    cameraX = -viewportWidth * rootIndex;
-  }
+  // Root node position in world space
+  let worldX = viewportWidth * rootIndex;
+  let worldY = 0;
+  let worldScale = 1;
 
-  // Then, apply zoom transforms for each child in the path
+  // Walk down the path applying zoom offsets
   for (let i = 1; i < path.length; i++) {
     const node = path[i];
     const zoomFrom = node.props.zoomFrom;
 
     if (zoomFrom) {
-      // Scale the camera first
       const scale = zoomFrom.scale || 0.1;
-      cameraScale = cameraScale / scale;
+      // Child is positioned at zoomFrom percentage within parent
+      const offsetX = (zoomFrom.x / 100) * viewportWidth * worldScale;
+      const offsetY = (zoomFrom.y / 100) * viewportHeight * worldScale;
 
-      // Then translate to the zoom position (accounting for current scale)
-      const offsetX = ((zoomFrom.x - 50) / 100) * viewportWidth;
-      const offsetY = ((zoomFrom.y - 50) / 100) * viewportHeight;
-
-      // These offsets need to be scaled by the NEW camera scale
-      cameraX = cameraX - offsetX * cameraScale;
-      cameraY = cameraY - offsetY * cameraScale;
+      worldX += offsetX;
+      worldY += offsetY;
+      worldScale *= scale;
     }
   }
+
+  // Camera needs to center on (worldX, worldY) with scale 1/worldScale
+  const cameraScale = 1 / worldScale;
+
+  // With transform-origin at center, to center world point (worldX, worldY) in viewport:
+  // After camera scale, the point should be at viewport center
+  const cameraX = (viewportWidth / 2) - worldX * cameraScale;
+  const cameraY = (viewportHeight / 2) - worldY * cameraScale;
 
   // Render root slides side by side
   const renderRootSlides = () => {
@@ -279,7 +278,7 @@ export function Presentation({
           ease: [0.32, 0.72, 0, 1],
         }}
         style={{
-          transformOrigin: 'center center',
+          transformOrigin: '0 0',
         }}
       >
         {renderRootSlides()}
