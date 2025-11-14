@@ -223,13 +223,17 @@ export function Presentation({
 
     if (zoomFrom) {
       const scale = zoomFrom.scale || 0.1;
-      // Child is positioned at zoomFrom percentage within parent
-      const offsetX = (zoomFrom.x / 100) * viewportWidth * worldScale;
-      const offsetY = (zoomFrom.y / 100) * viewportHeight * worldScale;
 
-      worldX += offsetX;
-      worldY += offsetY;
-      worldScale *= scale;
+      // zoomFrom specifies where the CENTER of the child appears within the parent
+      // Calculate where the center of the child is in world space
+      const childCenterX = worldX + (zoomFrom.x / 100) * viewportWidth * worldScale;
+      const childCenterY = worldY + (zoomFrom.y / 100) * viewportHeight * worldScale;
+
+      // Now calculate the top-left corner of the child (worldX/worldY should be top-left)
+      const childScale = worldScale * scale;
+      worldX = childCenterX - (viewportWidth * childScale) / 2;
+      worldY = childCenterY - (viewportHeight * childScale) / 2;
+      worldScale = childScale;
     }
   }
 
